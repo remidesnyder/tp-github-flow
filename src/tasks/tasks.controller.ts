@@ -30,8 +30,19 @@ export class TasksController {
   @ApiOperation({ summary: 'Récupérer toutes les tâches' })
   @ApiResponse({ status: 200, description: 'Liste des tâches' })
   @Get()
-  findAll(@Query('done', new ParseBoolPipe({ optional: true })) done?: boolean) {
-    return this.tasksService.findAll(done);
+  findAll(
+    @Query('done', new ParseBoolPipe({ optional: true })) done?: boolean,
+    @Query('page') page?: string,
+    @Query('limit') limit?: string,
+  ) {
+    // conversion sécurisée des query params en nombres
+    const p = page !== undefined ? parseInt(page, 10) : undefined;
+    const l = limit !== undefined ? parseInt(limit, 10) : undefined;
+
+    const pageNum = !isNaN(p as number) && (p as number) > 0 ? (p as number) : undefined;
+    const limitNum = !isNaN(l as number) && (l as number) > 0 ? (l as number) : undefined;
+
+    return this.tasksService.findAll(done, pageNum, limitNum);
   }
 
   @ApiOperation({ summary: 'Récupérer une tâche par ID' })
