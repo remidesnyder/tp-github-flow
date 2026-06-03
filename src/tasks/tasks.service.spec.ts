@@ -107,9 +107,29 @@ describe('TasksService', () => {
   // TODO (Partie 2 — GitHub Flow) : implémenter findFiltered(done: boolean)
   // dans TasksService, puis adapter ce test pour vérifier le filtrage.
   //
-  // describe('findFiltered', () => {
-  //   it('retourne uniquement les tâches dont done correspond au filtre', async () => {
-  //     ...
-  //   });
-  // });
+  describe('findFiltered', () => {
+    it('retourne uniquement les tâches dont done correspond au filtre', async () => {
+      const allTasks = [
+        { id: 1, title: 'Tâche 1', content: null, done: false, createdAt: new Date() },
+        { id: 2, title: 'Tâche 2', content: null, done: true, createdAt: new Date() },
+      ];
+
+      mockPrismaService.task.findMany.mockImplementation((params) => {
+        const doneFilter = params?.where?.done;
+        if (doneFilter !== undefined) {
+          return Promise.resolve(allTasks.filter(t => t.done === doneFilter));
+        }
+        return Promise.resolve(allTasks);
+      });
+
+      const result = await service.findAll(true);
+
+      expect(result).toHaveLength(1);
+      expect(result[0].done).toBe(true);
+      expect(mockPrismaService.task.findMany).toHaveBeenCalledWith({
+        where: { done: true },
+        orderBy: { createdAt: 'desc' },
+      });
+    });
+  });
 });
