@@ -14,10 +14,27 @@ export class TasksService {
     });
   }
 
-  async findAll(done?: boolean): Promise<Task[]> {
+  async findAll(done?: boolean, page?: number, limit?: number): Promise<Task[]> {
+    const where = done !== undefined ? { done } : undefined;
+
+    // Si ni page ni limit fournis : comportement inchangé (pas de pagination)
+    if (page === undefined && limit === undefined) {
+      return this.prisma.task.findMany({
+        where,
+        orderBy: { createdAt: 'desc' },
+      });
+    }
+
+    // Si l'un des deux est fourni, on applique la pagination avec des valeurs par défaut
+    const take = limit ?? 10; // default limit = 10
+    const pageNum = page ?? 1;
+    const skip = (pageNum - 1) * take;
+
     return this.prisma.task.findMany({
-      where: done !== undefined ? { done } : undefined,
+      where,
       orderBy: { createdAt: 'desc' },
+      skip,
+      take,
     });
   }
 

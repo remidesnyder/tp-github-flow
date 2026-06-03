@@ -131,5 +131,24 @@ describe('TasksService', () => {
         orderBy: { createdAt: 'desc' },
       });
     });
+
+    it('applique skip et take lorsqu’on demande une page et une limite', async () => {
+      const allTasks = [
+        { id: 1, title: 'Tâche 1', content: null, done: false, createdAt: new Date() },
+        { id: 2, title: 'Tâche 2', content: null, done: true, createdAt: new Date() },
+      ];
+      const tasksPage = [allTasks[1]]; // seulement la tâche terminée
+      mockPrismaService.task.findMany.mockResolvedValue(tasksPage);
+
+      const result = await service.findAll(undefined, 2, 5);
+
+      expect(mockPrismaService.task.findMany).toHaveBeenCalledWith({
+        where: undefined,
+        orderBy: { createdAt: 'desc' },
+        skip: 5,
+        take: 5,
+      });
+      expect(result).toEqual(tasksPage);
+    });
   });
 });
